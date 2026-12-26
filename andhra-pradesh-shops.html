@@ -370,10 +370,10 @@
             border: 0;
         }
 
-        .shop-card h3 {
-            color: #002b49;
-            margin-bottom: 6px;
-        }
+        .shop-card h3 {  color:#FFE600; ! important; text-shadow:2px 3px 0px #500000, 3px 5px 6px rgba(0, 0, 0, 0.5 ); border: 1px solid #yellow;
+                          font-weight:900 ! important; font-style: italic;  fant-family: 'Arial Black', 'Impact', sans-serif; letter-spacing:1px; line-height:1.2;
+                          margin-bottom: 6px; font-size: 32px; -webkit-text-stroke:3px #A30000; Paint-order: stroke fill;
+          text-decoration: none; }
 
         .shop-card .category-tag {
             font-size: 0.8rem;
@@ -832,6 +832,16 @@
     <!-- JavaScript logic -->
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwIf0_hdOHpjhVGczuW8BTUeJFtBKbUzREIjnzoTu-n1OJaLw3OOHUM99CSlmktEG6n/exec";
+
+         function getSafeShareBaseUrl() {
+            const href = String(window.location.href || "");
+            const origin = String(window.location.origin || "");
+            const pathname = String(window.location.pathname || "");
+            if (!origin || origin === "null" || href.startsWith("about:srcdoc") || pathname.includes("srcdoc")) {
+                return SHARE_BASE_URL;
+            }
+            return origin + pathname;
+        }
 
         const way4shopCategories =  [ "Alluri Sitharama Raju", "Anakapalli", "Ananthapuramu", "Annamayya", "Bapatla", "Chittoor",
                                      "Dr. B. R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool",
