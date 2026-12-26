@@ -832,8 +832,9 @@
     <!-- JavaScript logic -->
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwIf0_hdOHpjhVGczuW8BTUeJFtBKbUzREIjnzoTu-n1OJaLw3OOHUM99CSlmktEG6n/exec";
+const SHARE_BASE_URL = "https://www.way4shops.com/andhra-pradesh-shops.html";
 
-         function getSafeShareBaseUrl() {
+        function getSafeShareBaseUrl() {
             const href = String(window.location.href || "");
             const origin = String(window.location.origin || "");
             const pathname = String(window.location.pathname || "");
@@ -842,6 +843,8 @@
             }
             return origin + pathname;
         }
+
+        
 
         const way4shopCategories =  [ "Alluri Sitharama Raju", "Anakapalli", "Ananthapuramu", "Annamayya", "Bapatla", "Chittoor",
                                      "Dr. B. R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool",
