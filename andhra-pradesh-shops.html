@@ -961,6 +961,9 @@ const SHARE_BASE_URL = "https://www.way4shops.com/andhra-pradesh-shops.html";
                                 <a href="https://wa.me/91${shop.whatsapp || shop.phone.replace(/[^0-9]/g, '')}?text=Hello,%20I%20found%20your%20shop%20(${shop.name})%20on%20https://www.way4shops.com" target="_blank" class="action-btn btn-whatsapp"><img style="vertical-align:middle;margin-right:2px;" title="WhatsApp" src="https://90506377-802694308951219838.preview.editmysite.com/uploads/9/0/5/0/90506377/whatsapp-logo_orig.png" alt="" width="16" height="16"/> WhatsApp</a>
                                 <a href="https://maps.google.com/?q=${encodeURIComponent(shop.address)}" target="_blank" class="action-btn btn-location"><img style="vertical-align:middle;margin-right:2px;" title="Location" src="https://90506377-802694308951219838.preview.editmysite.com/uploads/9/0/5/0/90506377/a4_orig.png" alt="" width="16" height="16"/> Location</a>
                                 <a href="${shopWebsite}" target="_blank" class="action-btn btn-website">🌐 Website</a>
+                            <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener" class="action-btn btn-share">📤 Share This Shop</a>
+                            </div>
+
                             </div>
                         </div>
                     `;
