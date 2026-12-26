@@ -761,7 +761,7 @@
             <h3>Register Your Shop & Publish</h3>
             <form id="shopSubmitForm" onsubmit="submitNewShop(event)">
                 <div class="form-group">
-                    <label class="field-title">Owner Name</label>
+                    <label class="field-title" style="color:red;font-weight:bold;">Owner Name</label>
                     <input type="text" id="newOwnerName" placeholder="Enter owner name" required>
                 </div>
                 <div class="form-group">
@@ -787,16 +787,16 @@
                     <input type="url" id="newShopYoutube" placeholder="https://www.youtube.com/watch?v=... (optional)">
                 </div>
                 <div class="form-group">
-                    <label class="field-title">Location / Address</label>
+                    <label class="field-title"  style="color:green; font-weight:bold;"  >Correct Location / Address For Map</label>
                     <input type="text" id="newShopAddress" placeholder="e.g., Vanasthalipuram, Hyderabad" required>
                 </div>
                 <div class="form-group">
-                    <label class="field-title">Phone Number</label>
+                    <label class="field-title" style="color:red;font-weight:bold;" >Phone Number</label>
                     <input type="text" id="newShopPhone" placeholder="+919876543210" required>
                 </div>
 
                 <div class="form-group">
-                    <label class="field-title">Shop / Visiting Card Photo</label>
+                    <label class="field-title" style="color:red;font-weight:bold;" >Shop / Visiting Card Photo</label>
                     <div class="file-upload-box">
                         <input type="file" id="visitingCardInput" name="visitingCard" accept="image/*" onchange="previewCardImage(event)">
                     </div>
