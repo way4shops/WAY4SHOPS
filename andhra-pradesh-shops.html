@@ -11,7 +11,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Way4Shops- Local Business Directory</title>
-    <meta name="description" content="Way4Shops.com - Discover local shops, services, Offers, Discounts, and contacts across Hyderabad.">
+    <meta name="description" content="Way4Shop.in - Discover local shops, services, visiting cards, and contacts across Hyderabad.">
     <style>
         * {
             margin: 0;
@@ -641,7 +641,7 @@
             <button class="hamburger" onclick="toggleSidebar()">☰</button>
             <div class="logo-container" onclick="resetToHome()">
                 <span class="logo">Way4Shops</span>
-                <span class="logo-tagline">Andhra Pradesh</span>
+                <span class="logo-tagline">Hyderabad Shops</span>
             </div>
         </div>
         <button class="add-shop-nav-btn" onclick="toggleModal()">+ Add Your Shop</button>
@@ -679,36 +679,106 @@
     <!-- Scroll Areas Bar -->
     <div class="scroll-areas-bar">
         <button class="scroll-btn home-btn" onclick="resetToHome()">🏠 Home</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Alluri Sitharama Raju', this)">Alluri Sitharama Raju</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Anakapalli ', this)">Anakapalli </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Ananthapuramu ', this)">Ananthapuramu </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Annamayya ', this)">Annamayya </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Bapatla', this)">Bapatla</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Chittoor', this)">Chittoor</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Dr. B. R. Ambedkar Konaseema', this)">Dr. B. R. Ambedkar Konaseema</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('East Godavari', this)">East Godavari</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Eluru ', this)">Eluru </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Guntur ', this)">Guntur </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Kakinada ', this)">Kakinada </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Krishna', this)">Krishna</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Kurnool', this)">Kurnool</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Markapuram ', this)">Markapuram </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Nandyal ', this)">Nandyal </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('NTR', this)">NTR</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Palnadu ', this)">Palnadu </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Parvathipuram Manyam', this)">Parvathipuram Manyam</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Polavaram', this)">Polavaram</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Prakasam ', this)">Prakasam </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Sri Potti Sriramulu Nellore', this)">Sri Potti Sriramulu Nellore</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Sri Sathya Sai', this)">Sri Sathya Sai</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Srikakulam ', this)">Srikakulam </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Tirupati ', this)">Tirupati </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Visakhapatnam ', this)">Visakhapatnam </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('Vizianagaram ', this)">Vizianagaram </button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('West Godavari ', this)">West Godavari</button>
-        <button class="scroll-btn" onclick="handleDropdownCategory('YSR Kadapa', this)">YSR Kadapa</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('hyderabad', this)">Hyderabad</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Abids', this)">Abids</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Alwal', this)">Alwal</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Amberpeta', this)">Amberpeta</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Pedda Amberpeta', this)">Pedda Amberpeta</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Abdullapurmet', this)">Abdullapurmet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ashoknagar', this)">Ashoknagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Afzalgunj', this)">Afzalgunj</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Attapur', this)">Attapur</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ameerpet', this)">Ameerpet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ashoknagar(bhel)', this)">Ashoknagar(bhel)</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Bhagyalatha', this)">Bhagyalatha</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Basheerbagh', this)">Basheerbagh</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Bahudoorpura', this)">Bahudoorpura</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('B.N.Reddy Nagar', this)">B.N.Reddy Nagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Balapur', this)">Balapur</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Boduppal', this)">Boduppal</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Begumpet', this)">Begumpet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Begambazaar', this)">Begambazaar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Banjarahills', this)">Banjarahills</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Balanagar', this)">Balanagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Bharathnagar', this)">Bharathnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Beeramguda', this)">Beeramguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Chaitanyapuri', this)">Chaitanyapuri</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Champapet', this)">Champapet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Chandrayanagutta', this)">Chandrayanagutta</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Chilakalaguda', this)">Chilakalaguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Charminar', this)">Charminar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Chandanagar', this)">Chandanagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Dilsukhnagar', this)">Dilsukhnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('ECIL', this)">ECIL</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Erragadda', this)">Erragadda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Gachibowli', this)">Gachibowli</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Gajularamaram', this)">Gajularamaram</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Habsiguda', this)">Habsiguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Hayathnagar', this)">Hayathnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Hasthinapuram', this)">Hasthinapuram</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Himayathnagar', this)">Himayathnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ibrahimpatnam', this)">Ibrahimpatnam</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Jubileehills', this)">Jubileehills</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Jeedimetla', this)">Jeedimetla</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kuntloor', this)">Kuntloor</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kukatpally', this)">Kukatpally</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kharmanghat', this)">Kharmanghat</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kothapet', this)">Kothapet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kusaiguda', this)">Kusaiguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kawadiguda', this)">Kawadiguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kachiguda', this)">Kachiguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Koti', this)">Koti</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Khairtabad', this)">Khairtabad</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Kompally', this)">Kompally</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('L.B.Nagar', this)">L.B.Nagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Langhar House', this)">Langhar House</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Lakadikapool', this)">Lakadikapool</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Lingampally(bhel)', this)">Lingampally(bhel)</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Medhani', this)">Medhani</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Mansoorabad', this)">Mansoorabad</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Malakpet', this)">Malakpet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Mallapur', this)">Mallapur</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Moulali', this)">Moulali</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Mehdipatnam', this)">Mehdipatnam</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Malkajgiri', this)">Malkajgiri</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Medchal', this)">Medchal</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Moosapet', this)">Moosapet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Miyapur', this)">Miyapur</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Madinaguda', this)">Madinaguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Nagaram', this)">Nagaram</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Narsanghi', this)">Narsanghi</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Nizampet', this)">Nizampet</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('NGO\'S Colony', this)">NGO'S Colony</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Nagole', this)">Nagole</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Nacharam', this)">Nacharam</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Narayanaguda', this)">Narayanaguda</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Nampalli', this)">Nampalli</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Panjagutta', this)">Panjagutta</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Patancheruvu', this)">Patancheruvu</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ramantapur', this)">Ramantapur</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Raniganji', this)">Raniganji</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('R.P.Roads', this)">R.P.Roads</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('RTC X Roads', this)">RTC X Roads</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ramnagar', this)">Ramnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Ramkoti', this)">Ramkoti</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('RC.Puram', this)">RC.Puram</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Sulthanbazaar', this)">Sulthanbazaar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Saroornagar', this)">Saroornagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Santoshnagar', this)">Santoshnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Secunderabad', this)">Secunderabad</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Srinagar Colony', this)">Srinagar Colony</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('S.R.Nagar', this)">S.R.Nagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Sanathnagar', this)">Sanathnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Shapurnagar', this)">Shapurnagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Tarnaka', this)">Tarnaka</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Troop bazaar', this)">Troop bazaar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Tolichouki', this)">Tolichouki</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Turkayamjal', this)">Turkayamjal</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Uppal', this)">Uppal</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Vanasthalipuram', this)">Vanasthalipuram</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Vevikanandanagar', this)">Vevikanandanagar</button>
+        <button class="scroll-btn" onclick="handleDropdownCategory('Warasiguda', this)">Warasiguda</button>
     </div>
- </div>
 
     <!-- Main Container -->
     <div class="container">
@@ -830,8 +900,8 @@
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwIf0_hdOHpjhVGczuW8BTUeJFtBKbUzREIjnzoTu-n1OJaLw3OOHUM99CSlmktEG6n/exec";
-        const SHARE_BASE_URL = "https://www.way4shops.com/andra-pradesh-shops.html";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyet4xFn3DBsAHIyjRSfLji0xR-nPks6cOTwNnG7ciJGOFRdCcrNweXgbzMol7vh8Me/exec";
+        const SHARE_BASE_URL = "https://www.way4shops.com/hyderabad.html";
 
         function getSafeShareBaseUrl() {
             const href = String(window.location.href || "");
@@ -844,12 +914,15 @@
         }
 
         const way4shopCategories = [
-                    const way4shopCategories =  [ "Alluri Sitharama Raju", "Anakapalli", "Ananthapuramu", "Annamayya", "Bapatla", "Chittoor",
-                                     "Dr. B. R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool",
-                                     "Markapuram", "Nandyal", "NTR", "Palnadu", "Parvathipuram Manyam", "Polavaram", "Prakasam",
-                                     "Sri Potti Sriramulu Nellore", "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram",
-                                     "West Godavari", "YSR Kadapa", 
-  "Advertisement agencies", "Air compressors shops", "Air conditioning shops", "Air cooler shops", "All repair technicians", "Aluminium & UPC Doors",
+            "Hyderabad Shops", "Abids Shops", "Alwal Shops", "Amberpeta Shops", "Pedda Amberpeta Shops", "Abdullapurmet Shops", "Ashoknagar Shops", "Afzalgunj Shops", "Attapur Shops",
+            "Ameerpet Shops", "Ashoknagar (bhel) Shops", "Bhagyalatha Shops", "Basheerbagah Shops", "Bahudoorpura Shops", "B.N.Reddy Shops",
+            "Balapur Shops", "Boduppal Shops", "Begumpet Shops", "Begambazaar Shops", "Banjarahills Shops", "Balanagar Shops",
+            "Bharathnagar Shops", "Beeramguda Shops", "Chaitanyapuri Shops", "Champapet Shops", "Chandrayanagutta Shops", "Chilakalaguda Shops",
+            "Charminar Shops", "Chandanagar Shops", "Dilsukhnagar Shops", "ECIL Shops", "Erragadda Shops", "Gachibowli Shops",
+            "Gajularamaram Shops", "Habsiguda Shops", "Hayathnagar Shops", "Hasthinapuram Shops", "Himayathnagar Shops", "Ibrahimpatnam Shops",
+            "Jubileehills Shops", "Jeedimetla Shops", "Kuntloor Shops", "Kukatpally Shops", "Kharmanghat Shops", "kothapet Shops", "Kusaiguda Shops", "Kawadiguda Shops", "Kachiguda Shops", "Koti Shops", "Khairtabad Shops", "Kompally Shops", "L.B.Nagar Shops", "Langhar House Shops", "Lakadikapool Shops", "Lingampally(bhel) Shops", "Medhani Shops", "Mansoorabad Shops", "Malakpet Shops", "Mallapur Shops", "Moulali Shops", "Mehdipatnam Shops", "Malkajgiri Shops", "Medchal Shops", "Moosapet Shops", "Miyapur Shops", "Madinaguda Shops", "Nagaram Shops", "Narsanghi Shops", "Nizampet Shops", "NGO'S Colony Shops", "Nagole Shops", "Nacharam Shops", "Narayanaguda Shops",
+            "Nampalli Shops", "Panjagutta Shops", "Ptancheruvu Shops", "Ramantapur Shops", "Raniganji Shops", "R,P Roads Shops", "RTC X Roads Shops", "Ramnagar Shops", "Ramkoti Shops", "RC.Puram Shops", "Sulthanbazaar Shops", "Saroornagar Shops", "Santoshnagar Shops", "Secunderabad Shops", "Srinagar Colony Shops", "S.R.Nagar Shops", "Sanathnagar Shops", "Shapurnagar Shops", "Tarnaka Shops", "Troop bazaar Shops", "Tolichouki Shops", "Turkayamjal Shops", "Uppal Shops", "Vanasthalipuram Shops", "Vevikanandanagar Shops", "Warasiguda Shops",
+            "Advertisement agencies", "Air compressors shops", "Air conditioning shops", "Air cooler shops", "All repair technicians", "Aluminium & UPC Doors",
             "Ambulance services", "Aquarium shops", "Auto hires", "Automobiles shops", "Ayurvedic medical shops", "Bakery & cake shops", "Banks", "Bar & restaurants", "Battery ups inverter shops",
             "Bike repair", "Bike repair shops", "Bike sales shops", "Biryani shops", "Borewell shops", "Boutique & Maggam works",
             "Car & bike washing shops", "Car decor", "Car repair", "Car sales shops", "Car/van hire shops", "Carpenter shops", "CCTV Camera & Security Systems",
