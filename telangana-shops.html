@@ -903,7 +903,41 @@
             var match = url.match(regExp);
             return (match && match[2].length === 11) ? "https://www.youtube.com/embed/" + match[2] : "";
         }
+        function updateAllShopsSeoSchema(liveShops) {
+            let listSchemaEl = document.getElementById("way4shop-itemlist-jsonld");
+            if (!listSchemaEl) {
+                listSchemaEl = document.createElement("script");
+                listSchemaEl.type = "application/ld+json";
+                listSchemaEl.id = "way4shop-itemlist-jsonld";
+                document.head.appendChild(listSchemaEl);
+            }
+            const baseUrl = getSafeShareBaseUrl();
+            const items = liveShops.slice(0, 100).map((shop, idx) => ({
+                "@type": "ListItem",
+                "position": idx + 1,
+                "item": {
+                    "@type": "LocalBusiness",
+                    "name": shop.name || "",
+                    "description": shop.desc || "",
+                    "telephone": shop.phone || "",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "streetAddress": shop.address || "",
+                        "addressLocality": "Hyderabad",
+                        "addressCountry": "IN"
+                    },
+                    "url": `${baseUrl}#${shop.id || ("shop-" + idx)}`
+                }
+            }));
+            listSchemaEl.textContent = JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                "name": "Way4Shops Local Business Directory",
+                "itemListElement": items
+            });
+        }
 
+        
         function fetchAndDisplayShops() {
             if (!WEB_APP_URL || WEB_APP_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
 
