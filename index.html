@@ -38,7 +38,173 @@ document.getElementById('clockbox').innerHTML=clocktext;
 
 GetClock();
 setInterval(GetClock,1000);
-</script><br</p>
+</script><br>
+<!-- Way4Shops Advanced Deep-Search Bar -->
+<div class="w4s-adv-search-container" style="top:-20px;">
+  <div class="w4s-adv-search-box">
+    <svg class="w4s-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e65100" stroke-width="2.5">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input type="text" id="w4sDeepSearchInput" placeholder="Search State, District, City, Village or any Shop..." autocomplete="off" />
+    <span id="w4sIndexingStatus" class="w4s-status-badge" title="Loading pages...">⏳</span>
+    <button id="w4sAdvClearBtn" title="Clear" style="display:none;">✕</button>
+  </div>
+  <div id="w4sDeepResults" class="w4s-adv-results"></div>
+</div>
+
+<style>
+  .w4s-adv-search-container { max-width: 680px; margin: 22px auto; position: relative; font-family: 'Segoe UI', Arial, sans-serif; padding: 0 12px; margin-top:-20px; margin-bottom:-10px; }
+  .w4s-adv-search-box { display: flex; align-items: center; background: #fff; border: 2px solid #e65100; border-radius: 32px; padding: 11px 18px; box-shadow: 0 4px 15px rgba(230, 81, 0, 0.15); }
+  .w4s-icon { margin-right: 10px; flex-shrink: 0; }
+  #w4sDeepSearchInput { width: 100%; border: none; outline: none; font-size: 16px; color: #222; }
+  .w4s-status-badge { font-size: 12px; margin-left: 6px; color: #2e7d32; flex-shrink: 0; }
+  #w4sAdvClearBtn { background: none; border: none; font-size: 17px; color: #777; cursor: pointer; margin-left: 8px; }
+  .w4s-adv-results { position: absolute; top: 108%; left: 12px; right: 12px; background: #fff; border: 1px solid #ddd; border-radius: 14px; max-height: 380px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.18); z-index: 99999; display: none; }
+  .w4s-adv-item { display: block; padding: 13px 16px; border-bottom: 1px solid #f0f0f0; text-decoration: none; color: #222; }
+  .w4s-adv-item:hover { background: #fff3e0; }
+  .w4s-adv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .w4s-adv-title { font-weight: 700; font-size: 15px; color: #d84315; text-transform: capitalize; }
+  .w4s-adv-tag { background: #fbe9e7; color: #d84315; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .w4s-adv-snippet { font-size: 13px; color: #555; line-height: 1.4; }
+  .w4s-highlight { background-color: #ffe082; font-weight: bold; padding: 0 2px; border-radius: 3px; }
+</style>
+
+<script>
+  const INDEX_CACHE_KEY = 'w4s_deep_index_v1';
+  const SEARCH_INDEX_URL = 'search-index.json';
+
+  let indexedPages = [];
+  const inputEl = document.getElementById('w4sDeepSearchInput');
+  const resultsEl = document.getElementById('w4sDeepResults');
+  const clearEl = document.getElementById('w4sAdvClearBtn');
+  const statusEl = document.getElementById('w4sIndexingStatus');
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeRegex(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  async function buildAutoSearchIndex() {
+    try {
+      const cached = sessionStorage.getItem(INDEX_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          indexedPages = parsed;
+          statusEl.textContent = '✓';
+          statusEl.title = `Indexed ${indexedPages.length} pages`;
+          return;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const res = await fetch(SEARCH_INDEX_URL, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('Failed to load search-index.json');
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Invalid index format');
+
+      indexedPages = data;
+      try {
+        sessionStorage.setItem(INDEX_CACHE_KEY, JSON.stringify(indexedPages));
+      } catch (e) {}
+
+      statusEl.textContent = '✓';
+      statusEl.title = `Indexed ${indexedPages.length} pages`;
+    } catch (err) {
+      statusEl.textContent = '!';
+      statusEl.title = 'Could not load search-index.json';
+    }
+  }
+
+  function getMatchedSnippet(text, rawQuery) {
+    const safeText = String(text ?? '');
+    const query = String(rawQuery ?? '').toLowerCase();
+    const idx = safeText.toLowerCase().indexOf(query);
+
+    if (idx === -1) {
+      return escapeHtml(safeText.slice(0, 110)) + (safeText.length > 110 ? '...' : '');
+    }
+
+    const start = Math.max(0, idx - 40);
+    const end = Math.min(safeText.length, idx + query.length + 70);
+    const snippet = (start > 0 ? '...' : '') + safeText.slice(start, end) + (end < safeText.length ? '...' : '');
+
+    const regex = new RegExp(`(${escapeRegex(rawQuery)})`, 'gi');
+    let lastIndex = 0;
+    let out = '';
+
+    for (const match of snippet.matchAll(regex)) {
+      const matchStart = match.index ?? 0;
+      out += escapeHtml(snippet.slice(lastIndex, matchStart));
+      out += `<span class="w4s-highlight">${escapeHtml(match[0])}</span>`;
+      lastIndex = matchStart + match[0].length;
+    }
+    out += escapeHtml(snippet.slice(lastIndex));
+    return out;
+  }
+
+  inputEl.addEventListener('input', function () {
+    const rawQuery = this.value.trim();
+    const query = rawQuery.toLowerCase();
+    clearEl.style.display = query ? 'block' : 'none';
+
+    if (!query) {
+      resultsEl.style.display = 'none';
+      return;
+    }
+
+    const matches = indexedPages.filter(p =>
+      String(p.title ?? '').toLowerCase().includes(query) ||
+      String(p.location ?? '').toLowerCase().includes(query) ||
+      String(p.content ?? '').toLowerCase().includes(query)
+    );
+
+    if (matches.length > 0) {
+      resultsEl.innerHTML = matches.slice(0, 20).map(p => `
+        <a href="${escapeHtml(p.url)}" class="w4s-adv-item">
+          <div class="w4s-adv-header">
+            <span class="w4s-adv-title">${escapeHtml(p.title)}</span>
+            <span class="w4s-adv-tag">${escapeHtml(p.location)}</span>
+          </div>
+          <div class="w4s-adv-snippet">${getMatchedSnippet(p.content, rawQuery)}</div>
+        </a>
+      `).join('');
+    } else {
+      resultsEl.innerHTML = `<div style="padding:15px; color:#666; text-align:center;">No matching State, City, or Shop found.</div>`;
+    }
+    resultsEl.style.display = 'block';
+  });
+
+  clearEl.addEventListener('click', () => {
+    inputEl.value = '';
+    clearEl.style.display = 'none';
+    resultsEl.style.display = 'none';
+    inputEl.focus();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.w4s-adv-search-container')) {
+      resultsEl.style.display = 'none';
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') resultsEl.style.display = 'none';
+  });
+
+  buildAutoSearchIndex();
+</script>
+</p>
 <SELECT NAME="SelectURL" title="Click & Select Local Shops"
 style="background-color:red; top:0;padding-left:10px;margin-left:10px;margin-bottom:-10px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.19); border-radius: 20px;
 color: #ffffff; width: 319px; height: 45px; font-size: 24px; font-style:italic;font-color: ;font-weight:bold;font-family: Times New Roman"onChange=
