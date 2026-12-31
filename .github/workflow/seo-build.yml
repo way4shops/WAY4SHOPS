@@ -1,0 +1,32 @@
+name: Way4Shops Auto SEO Pages
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # ప్రతి రోజు ఆటోమేటిక్‌గా రన్ అవుతుంది
+  workflow_dispatch:      # మీరు కావాలన్నప్పుడు చేత్తో రన్ చేయవచ్చు
+
+permissions:
+  contents: write
+
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate Shop Pages and Sitemap
+        env:
+          SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
+        run: python generate_seo.py
+
+      - name: Commit and Push Changes
+        run: |
+          git config user.name "way4shops-bot"
+          git config user.email "bot@way4shops.com"
+          git add shops sitemap.xml
+          git diff --cached --quiet || git commit -m "Auto update shop SEO pages & sitemap"
+          git push
