@@ -101,7 +101,7 @@ def main():
 
         for row_num, row in enumerate(rows, start=2):
         if idx == 1 and row_num == 2:
-        :print("DEBUG HEADERS:",list(rows.keys()))
+        print("DEBUG HEADERS:",list(row.keys()))
        if row_num== 2:
         print("DEBUG ROW:" row)
             status = (pick(row, "status", "approval", "approved", "state_status", "verify", "verified") or"").lower() .strip()
