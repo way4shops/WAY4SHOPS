@@ -19,6 +19,7 @@ jobs:
       - name: Generate Shop Pages and Sitemap
         env:
           SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
+          MASTER_CSV_LIST_URL: ${{ secrets.MASTER_CSV_LIST_URL }}
         run: python generate_seo.py
       - name: Commit and Push Changes
         run: |
