@@ -236,7 +236,7 @@ def main():
 
             Timestamp = pick(row, "Timestamp")
             Status = pick(row, "Status")
-            if Status.lower() not in ("approved", "auto approved", "active"):
+            if Status.lower() not in ("approved", "auto approved", "active", "pending" ):
                 continue
 
             Name = pick(row, "Name")
