@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import sys
 import urllib.request
 from datetime import datetime, timezone
 
@@ -11,6 +12,16 @@ SITE_URL = "https://way4shops.com"
 OUTPUT_DIR = "shops"
 SITEMAP_FILE = "sitemap.xml"
 LOCAL_SOURCES_FILE = "csv_sources.txt"
+
+
+def configure_csv_field_limit():
+    limit = sys.maxsize
+    while limit >= 131072:
+        try:
+            csv.field_size_limit(limit)
+            return
+        except OverflowError:
+            limit //= 10
 
 
 def normalize_sheet_url(url):
@@ -112,16 +123,13 @@ def slugify(text):
     return text or "shop"
 
 
-def pick(row, *keys):
+def pick(row, key):
     lower_map = {str(k).strip().lower(): str(v or "").strip() for k, v in row.items() if k}
-    for k in keys:
-        val = lower_map.get(k.lower(), "")
-        if val:
-            return val
-    return ""
+    return lower_map.get(key.lower(), "")
 
 
 def fetch_rows(csv_url):
+    configure_csv_field_limit()
     csv_url = normalize_sheet_url(csv_url)
     data = fetch_text(csv_url, timeout=30)
     head = data.lstrip()[:200].lower()
@@ -140,15 +148,31 @@ def safe_url(raw):
     return u
 
 
-def build_html(name, owner, category, desc, address, phone, whatsapp, website, youtube, image, page_url):
-    title = html.escape(f"{name} - {category or 'Way4Shops'} | Way4Shops")
+def build_html(
+    Timestamp,
+    Status,
+    Name,
+    Owner,
+    Category,
+    Desc,
+    Address,
+    Phone,
+    Whatsapp,
+    Website,
+    Youtube,
+    Amount,
+    PaymentMode,
+    Image,
+    page_url,
+):
+    title = html.escape(f"{Name} - {Category or 'Way4Shops'} | Way4Shops")
     meta_desc = html.escape(
-        desc or f"{name} ({category}) in {address}. Contact via Call or WhatsApp on Way4Shops."
+        Desc or f"{Name} ({Category}) in {Address}. Contact via Call or WhatsApp on Way4Shops."
     )
-    wa_digits = re.sub(r"[^0-9]", "", whatsapp) if whatsapp else ""
-    web_url = safe_url(website)
-    yt_url = safe_url(youtube)
-    img_url = safe_url(image)
+    wa_digits = re.sub(r"[^0-9]", "", Whatsapp) if Whatsapp else ""
+    web_url = safe_url(Website)
+    yt_url = safe_url(Youtube)
+    img_url = safe_url(Image)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -169,14 +193,14 @@ def build_html(name, owner, category, desc, address, phone, whatsapp, website, y
 </head>
 <body>
   <div class="card">
-    {f'<img class="hero-img" src="{html.escape(img_url)}" alt="{html.escape(name)}" />' if img_url else ""}
-    <h1>{html.escape(name)}</h1>
-    {f'<p class="muted">{html.escape(category)}</p>' if category else ""}
-    {f"<p><strong>Owner:</strong> {html.escape(owner)}</p>" if owner else ""}
-    {f"<p><strong>Address:</strong> {html.escape(address)}</p>" if address else ""}
-    {f"<p>{html.escape(desc)}</p>" if desc else ""}
+    {f'<img class="hero-img" src="{html.escape(img_url)}" alt="{html.escape(Name)}" />' if img_url else ""}
+    <h1>{html.escape(Name)}</h1>
+    {f'<p class="muted">{html.escape(Category)}</p>' if Category else ""}
+    {f"<p><strong>Owner:</strong> {html.escape(Owner)}</p>" if Owner else ""}
+    {f"<p><strong>Address:</strong> {html.escape(Address)}</p>" if Address else ""}
+    {f"<p>{html.escape(Desc)}</p>" if Desc else ""}
     <div>
-      {f'<a class="btn" href="tel:{html.escape(phone)}">Call: {html.escape(phone)}</a>' if phone else ""}
+      {f'<a class="btn" href="tel:{html.escape(Phone)}">Call: {html.escape(Phone)}</a>' if Phone else ""}
       {f'<a class="btn wa" href="https://wa.me/{wa_digits}" target="_blank" rel="noopener">WhatsApp</a>' if wa_digits else ""}
       {f'<a class="btn" href="{html.escape(web_url)}" target="_blank" rel="noopener">Website</a>' if web_url else ""}
       {f'<a class="btn" href="{html.escape(yt_url)}" target="_blank" rel="noopener">YouTube</a>' if yt_url else ""}
@@ -189,6 +213,7 @@ def build_html(name, owner, category, desc, address, phone, whatsapp, website, y
 
 
 def main():
+    configure_csv_field_limit()
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     urls = get_csv_urls()
     print(f"Found {len(urls)} unique Google Sheet CSV URL(s).")
@@ -209,25 +234,28 @@ def main():
             if idx == 1 and row_num == 2:
                 print("DEBUG HEADERS:", list(row.keys()))
 
-            status = pick(row, "Status").lower()
-            if status not in ("approved", "auto approved", "active"):
+            Timestamp = pick(row, "Timestamp")
+            Status = pick(row, "Status")
+            if Status.lower() not in ("approved", "auto approved", "active"):
                 continue
 
-            name = pick(row, "Name")
-            if not name:
+            Name = pick(row, "Name")
+            if not Name:
                 continue
 
-            owner = pick(row, "Owner")
-            category = pick(row, "Category")
-            desc = pick(row, "Desc")
-            address = pick(row, "Address")
-            phone = pick(row, "Phone")
-            whatsapp = pick(row, "Whatsapp") or phone
-            website = pick(row, "Website")
-            youtube = pick(row, "Youtube")
-            image = pick(row, "Image")
+            Owner = pick(row, "Owner")
+            Category = pick(row, "Category")
+            Desc = pick(row, "Desc")
+            Address = pick(row, "Address")
+            Phone = pick(row, "Phone")
+            Whatsapp = pick(row, "Whatsapp") or Phone
+            Website = pick(row, "Website")
+            Youtube = pick(row, "Youtube")
+            Amount = pick(row, "Amount")
+            PaymentMode = pick(row, "PaymentMode")
+            Image = pick(row, "Image")
 
-            base_slug = slugify(f"{name}-{address or category}")
+            base_slug = slugify(f"{Name}-{Address or Category}")
             slug = base_slug
             counter = 2
             while slug in seen_slugs:
@@ -240,7 +268,21 @@ def main():
             page_url = f"{SITE_URL}/{OUTPUT_DIR}/{filename}"
 
             page_html = build_html(
-                name, owner, category, desc, address, phone, whatsapp, website, youtube, image, page_url
+                Timestamp,
+                Status,
+                Name,
+                Owner,
+                Category,
+                Desc,
+                Address,
+                Phone,
+                Whatsapp,
+                Website,
+                Youtube,
+                Amount,
+                PaymentMode,
+                Image,
+                page_url,
             )
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(page_html)
