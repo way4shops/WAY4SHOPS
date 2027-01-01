@@ -99,7 +99,9 @@ def main():
             print(f"[{idx}/{len(urls)}] ERROR reading sheet: {e}")
             continue
 
-        for row_num, row in enumerate(rows, start=2):if idx == 1 and rows:print("DEBUG HEADERS:",list(rows[0].keys()))
+        for row_num, row in enumerate(rows, start=2):
+        if idx == 1 and row_num == 2:
+        :print("DEBUG HEADERS:",list(rows.keys()))
        if row_num== 2:
         print("DEBUG ROW:" row)
             status = (pick(row, "status", "approval", "approved", "state_status", "verify", "verified") or"").lower() .strip()
