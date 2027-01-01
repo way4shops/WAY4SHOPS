@@ -100,8 +100,8 @@ def main():
             continue
 
         for row_num, row in enumerate(rows, start=2):
-            status = pick(row, "status", "approval", "state_status").lower()
-            if status and status != "approved":
+            status = pick(row, "status", "approval", "approved" "state_status" "verify", "verified").lower() .strip()
+            if status not in ( "approved", "auto approved", "pending" )
                 continue
 
             shop_name = pick(row, "shop name", "shop_name", "name", "business name", "shop")
