@@ -100,7 +100,7 @@ def main():
             continue
 
         for row_num, row in enumerate(rows, start=2):
-            status = pick(row, "status", "approval", "approved" "state_status" "verify", "verified").lower() .strip()
+            status = pick(row, "status", "approval", "approved", "state_status", "verify", "verified") or"").lower() .strip()
             if status not in ( "approved", "auto approved", "pending" ):
                 continue
 
