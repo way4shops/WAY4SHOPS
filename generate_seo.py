@@ -1,6 +1,7 @@
 import csv
 import html
 import io
+import json
 import os
 import re
 import urllib.request
@@ -9,15 +10,89 @@ from datetime import datetime, timezone
 SITE_URL = "https://way4shops.com"
 OUTPUT_DIR = "shops"
 SITEMAP_FILE = "sitemap.xml"
+LOCAL_SOURCES_FILE = "csv_sources.txt"
+
+
+def extract_urls_from_text(text):
+    if not text:
+        return []
+    cleaned_lines = []
+    for line in str(text).splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            cleaned_lines.append(line)
+    joined = "\n".join(cleaned_lines)
+    parts = re.split(r"[\n,]+", joined)
+    urls = []
+    for p in parts:
+        u = p.strip().strip('"').strip("'")
+        if u.startswith("http://") or u.startswith("https://"):
+            urls.append(u)
+    return urls
+
+
+def fetch_text(url, timeout=30):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8-sig", errors="replace")
+
+
+def get_master_list_urls():
+    master_url = os.environ.get("MASTER_CSV_LIST_URL", "").strip()
+    if not master_url:
+        return []
+    try:
+        raw_master = fetch_text(master_url)
+        stripped = raw_master.lstrip()
+        if stripped.startswith("[") or stripped.startswith("{"):
+            data = json.loads(raw_master)
+            found = []
+
+            def walk(obj):
+                if isinstance(obj, str) and (obj.startswith("http://") or obj.startswith("https://")):
+                    found.append(obj.strip())
+                elif isinstance(obj, list):
+                    for item in obj:
+                        walk(item)
+                elif isinstance(obj, dict):
+                    for v in obj.values():
+                        walk(v)
+
+            walk(data)
+            return found
+
+        urls = extract_urls_from_text(raw_master)
+        reader = csv.reader(io.StringIO(raw_master))
+        for row in reader:
+            for cell in row:
+                cell = (cell or "").strip()
+                if cell.startswith("http://") or cell.startswith("https://"):
+                    urls.append(cell)
+        return urls
+    except Exception as e:
+        print(f"WARNING: Failed to read MASTER_CSV_LIST_URL: {e}")
+        return []
 
 
 def get_csv_urls():
-    raw = os.environ.get("SHEET_CSV_URL", "").strip()
-    if not raw:
-        raise ValueError("SHEET_CSV_URL secret is empty.")
-    # కామా (,) లేదా కొత్త లైన్ (\n) తో వేరు చేసిన అన్ని లింకులను తీసుకుంటుంది
-    parts = re.split(r"[\n,]+", raw)
-    return [p.strip() for p in parts if p.strip().startswith("http")]
+    urls = []
+
+    raw_secret = os.environ.get("SHEET_CSV_URL", "").strip()
+    urls.extend(extract_urls_from_text(raw_secret))
+
+    urls.extend(get_master_list_urls())
+
+    if os.path.exists(LOCAL_SOURCES_FILE):
+        try:
+            with open(LOCAL_SOURCES_FILE, "r", encoding="utf-8-sig") as f:
+                urls.extend(extract_urls_from_text(f.read()))
+        except Exception as e:
+            print(f"WARNING: Failed to read {LOCAL_SOURCES_FILE}: {e}")
+
+    unique_urls = list(dict.fromkeys(urls))
+    if not unique_urls:
+        raise ValueError("No CSV URLs found in SHEET_CSV_URL, MASTER_CSV_LIST_URL, or csv_sources.txt.")
+    return unique_urls
 
 
 def slugify(text):
@@ -37,9 +112,7 @@ def pick(row, *keys):
 
 
 def fetch_rows(csv_url):
-    req = urllib.request.Request(csv_url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = resp.read().decode("utf-8-sig", errors="replace")
+    data = fetch_text(csv_url, timeout=30)
     reader = csv.DictReader(io.StringIO(data))
     return list(reader)
 
@@ -49,6 +122,7 @@ def build_html(shop_name, category, village, city, state, phone, whatsapp, addre
     meta_desc = html.escape(
         desc or f"{shop_name} ({category}) in {village or city}, {state}. Contact via Call or WhatsApp on Way4Shops."
     )
+    wa_digits = re.sub(r"[^0-9]", "", whatsapp) if whatsapp else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,7 +147,7 @@ def build_html(shop_name, category, village, city, state, phone, whatsapp, addre
     {f"<p>{html.escape(desc)}</p>" if desc else ""}
     <div>
       {f'<a class="btn" href="tel:{html.escape(phone)}">Call: {html.escape(phone)}</a>' if phone else ""}
-      {f'<a class="btn wa" href="https://wa.me/{re.sub(r"[^0-9]", "", whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>' if whatsapp else ""}
+      {f'<a class="btn wa" href="https://wa.me/{wa_digits}" target="_blank" rel="noopener">WhatsApp</a>' if wa_digits else ""}
     </div>
     <p class="muted" style="margin-top:20px;">Listed on <a href="{SITE_URL}">Way4Shops</a> — Connecting Shops, Connecting People.</p>
   </div>
@@ -85,7 +159,7 @@ def build_html(shop_name, category, village, city, state, phone, whatsapp, addre
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     urls = get_csv_urls()
-    print(f"Found {len(urls)} Google Sheet CSV URL(s).")
+    print(f"Found {len(urls)} unique Google Sheet CSV URL(s).")
 
     sitemap_urls = [SITE_URL + "/"]
     seen_slugs = set()
@@ -100,12 +174,12 @@ def main():
             continue
 
         for row_num, row in enumerate(rows, start=2):
-        if idx == 1 and row_num == 2:
-        print("DEBUG HEADERS:",list(row.keys()))
-       if row_num== 2:
-        print("DEBUG ROW:" row)
-            status = (pick(row, "status", "approval", "approved", "state_status", "verify", "verified") or"").lower() .strip()
-            if status not in ( "approved", "auto approved", "pending" ):
+            if idx == 1 and row_num == 2:
+                print("DEBUG HEADERS:", list(row.keys()))
+                print("DEBUG FIRST ROW:", row)
+
+            status = pick(row, "status", "approval", "state_status").lower()
+            if status and status not in ("approved", "auto approved"):
                 continue
 
             shop_name = pick(row, "shop name", "shop_name", "name", "business name", "shop")
@@ -141,7 +215,10 @@ def main():
             total_pages += 1
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    xml_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    xml_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
     for u in sitemap_urls:
         xml_lines.append("  <url>")
         xml_lines.append(f"    <loc>{html.escape(u)}</loc>")
