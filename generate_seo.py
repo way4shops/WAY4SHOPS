@@ -112,10 +112,10 @@ def pick(row, *keys):
 
 
 def fetch_rows(csv_url):
-    IF "/pubhtml"in csv_url:
-    csv_url = csv_url.replace ("/pubhtml", "/pub")
+    if "/pubhtml" in csv_url:
+    csv_url = csv_url.replace("/pubhtml", "/pub")
     if "output=csv" not in csv_url:
-        sep = "&" if "?" in csv_urlelse "?"
+        sep = "&" if "?" in csv_url else "?"
         csv_url = f"{csv_url}{sep}output=csv"
 
     data = fetch_text (csv_url, timeout=30)
