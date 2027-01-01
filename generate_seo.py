@@ -13,6 +13,16 @@ SITEMAP_FILE = "sitemap.xml"
 LOCAL_SOURCES_FILE = "csv_sources.txt"
 
 
+def normalize_sheet_url(url):
+    u = str(url or "").strip()
+    if "/pubhtml" in u:
+        u = u.replace("/pubhtml", "/pub")
+        if "output=csv" not in u:
+            sep = "&" if "?" in u else "?"
+            u = f"{u}{sep}output=csv"
+    return u
+
+
 def extract_urls_from_text(text):
     if not text:
         return []
@@ -27,7 +37,7 @@ def extract_urls_from_text(text):
     for p in parts:
         u = p.strip().strip('"').strip("'")
         if u.startswith("http://") or u.startswith("https://"):
-            urls.append(u)
+            urls.append(normalize_sheet_url(u))
     return urls
 
 
@@ -42,7 +52,7 @@ def get_master_list_urls():
     if not master_url:
         return []
     try:
-        raw_master = fetch_text(master_url)
+        raw_master = fetch_text(normalize_sheet_url(master_url))
         stripped = raw_master.lstrip()
         if stripped.startswith("[") or stripped.startswith("{"):
             data = json.loads(raw_master)
@@ -50,7 +60,7 @@ def get_master_list_urls():
 
             def walk(obj):
                 if isinstance(obj, str) and (obj.startswith("http://") or obj.startswith("https://")):
-                    found.append(obj.strip())
+                    found.append(normalize_sheet_url(obj.strip()))
                 elif isinstance(obj, list):
                     for item in obj:
                         walk(item)
@@ -67,7 +77,7 @@ def get_master_list_urls():
             for cell in row:
                 cell = (cell or "").strip()
                 if cell.startswith("http://") or cell.startswith("https://"):
-                    urls.append(cell)
+                    urls.append(normalize_sheet_url(cell))
         return urls
     except Exception as e:
         print(f"WARNING: Failed to read MASTER_CSV_LIST_URL: {e}")
@@ -112,26 +122,34 @@ def pick(row, *keys):
 
 
 def fetch_rows(csv_url):
-    if "/pubhtml" in csv_url:
-    csv_url = csv_url.replace("/pubhtml", "/pub")
-    if "output=csv" not in csv_url:
-        sep = "&" if "?" in csv_url else "?"
-        csv_url = f"{csv_url}{sep}output=csv"
-
-    data = fetch_text (csv_url, timeout=30)
-    render = csv.DictReader(io.StringIO(data))
-    return list (reader)
+    csv_url = normalize_sheet_url(csv_url)
     data = fetch_text(csv_url, timeout=30)
+    head = data.lstrip()[:200].lower()
+    if head.startswith("<!doctype") or head.startswith("<html"):
+        raise ValueError("SKIPPED (HTML response instead of CSV)")
     reader = csv.DictReader(io.StringIO(data))
     return list(reader)
 
 
-def build_html(shop_name, category, village, city, state, phone, whatsapp, address, desc, page_url):
-    title = html.escape(f"{shop_name} - {village or city or state} | Way4Shops")
+def safe_url(raw):
+    u = str(raw or "").strip()
+    if not u:
+        return ""
+    if not (u.startswith("http://") or u.startswith("https://")):
+        u = "https://" + u
+    return u
+
+
+def build_html(name, owner, category, desc, address, phone, whatsapp, website, youtube, image, page_url):
+    title = html.escape(f"{name} - {category or 'Way4Shops'} | Way4Shops")
     meta_desc = html.escape(
-        desc or f"{shop_name} ({category}) in {village or city}, {state}. Contact via Call or WhatsApp on Way4Shops."
+        desc or f"{name} ({category}) in {address}. Contact via Call or WhatsApp on Way4Shops."
     )
     wa_digits = re.sub(r"[^0-9]", "", whatsapp) if whatsapp else ""
+    web_url = safe_url(website)
+    yt_url = safe_url(youtube)
+    img_url = safe_url(image)
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -143,6 +161,7 @@ def build_html(shop_name, category, village, city, state, phone, whatsapp, addre
   <style>
     body {{ font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; line-height: 1.6; color: #222; }}
     .card {{ border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }}
+    .hero-img {{ width: 100%; max-height: 320px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }}
     .btn {{ display: inline-block; margin: 8px 8px 0 0; padding: 10px 16px; border-radius: 8px; text-decoration: none; color: #fff; background: #0f766e; }}
     .wa {{ background: #15803d; }}
     .muted {{ color: #64748b; font-size: 14px; }}
@@ -150,13 +169,17 @@ def build_html(shop_name, category, village, city, state, phone, whatsapp, addre
 </head>
 <body>
   <div class="card">
-    <h1>{html.escape(shop_name)}</h1>
-    <p class="muted">{html.escape(" • ".join([x for x in [category, village, city, state] if x]))}</p>
+    {f'<img class="hero-img" src="{html.escape(img_url)}" alt="{html.escape(name)}" />' if img_url else ""}
+    <h1>{html.escape(name)}</h1>
+    {f'<p class="muted">{html.escape(category)}</p>' if category else ""}
+    {f"<p><strong>Owner:</strong> {html.escape(owner)}</p>" if owner else ""}
     {f"<p><strong>Address:</strong> {html.escape(address)}</p>" if address else ""}
     {f"<p>{html.escape(desc)}</p>" if desc else ""}
     <div>
       {f'<a class="btn" href="tel:{html.escape(phone)}">Call: {html.escape(phone)}</a>' if phone else ""}
       {f'<a class="btn wa" href="https://wa.me/{wa_digits}" target="_blank" rel="noopener">WhatsApp</a>' if wa_digits else ""}
+      {f'<a class="btn" href="{html.escape(web_url)}" target="_blank" rel="noopener">Website</a>' if web_url else ""}
+      {f'<a class="btn" href="{html.escape(yt_url)}" target="_blank" rel="noopener">YouTube</a>' if yt_url else ""}
     </div>
     <p class="muted" style="margin-top:20px;">Listed on <a href="{SITE_URL}">Way4Shops</a> — Connecting Shops, Connecting People.</p>
   </div>
@@ -185,26 +208,26 @@ def main():
         for row_num, row in enumerate(rows, start=2):
             if idx == 1 and row_num == 2:
                 print("DEBUG HEADERS:", list(row.keys()))
-                print("DEBUG FIRST ROW:", row)
 
-            status = pick(row, "status", "approval", "state_status").lower()
-            if status and status not in ("approved", "auto approved"):
+            status = pick(row, "Status").lower()
+            if status not in ("approved", "auto approved", "active"):
                 continue
 
-            shop_name = pick(row, "shop name", "shop_name", "name", "business name", "shop")
-            if not shop_name:
+            name = pick(row, "Name")
+            if not name:
                 continue
 
-            category = pick(row, "category", "type")
-            village = pick(row, "village", "town", "area", "mandal")
-            city = pick(row, "city", "district")
-            state = pick(row, "state")
-            phone = pick(row, "phone", "mobile", "contact", "call")
-            whatsapp = pick(row, "whatsapp", "wa") or phone
-            address = pick(row, "address", "location")
-            desc = pick(row, "description", "details", "about", "services")
+            owner = pick(row, "Owner")
+            category = pick(row, "Category")
+            desc = pick(row, "Desc")
+            address = pick(row, "Address")
+            phone = pick(row, "Phone")
+            whatsapp = pick(row, "Whatsapp") or phone
+            website = pick(row, "Website")
+            youtube = pick(row, "Youtube")
+            image = pick(row, "Image")
 
-            base_slug = slugify(f"{shop_name}-{village or city or state}")
+            base_slug = slugify(f"{name}-{address or category}")
             slug = base_slug
             counter = 2
             while slug in seen_slugs:
@@ -216,7 +239,9 @@ def main():
             filepath = os.path.join(OUTPUT_DIR, filename)
             page_url = f"{SITE_URL}/{OUTPUT_DIR}/{filename}"
 
-            page_html = build_html(shop_name, category, village, city, state, phone, whatsapp, address, desc, page_url)
+            page_html = build_html(
+                name, owner, category, desc, address, phone, whatsapp, website, youtube, image, page_url
+            )
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(page_html)
 
