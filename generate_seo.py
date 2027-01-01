@@ -8,7 +8,7 @@ import sys
 import urllib.request
 from datetime import datetime, timezone
 
-SITE_URL = "https://way4shops.com"
+SITE_URL = "https://www.way4shops.com"
 OUTPUT_DIR = "shops"
 SITEMAP_FILE = "sitemap.xml"
 LOCAL_SOURCES_FILE = "csv_sources.txt"
