@@ -99,7 +99,8 @@ def main():
             print(f"[{idx}/{len(urls)}] ERROR reading sheet: {e}")
             continue
 
-        for row_num, row in enumerate(rows, start=2):
+        for row_num, row in enumerate(rows, start=2):if idx == 1 and rows:print("DEBUG HEADERS:",list(rows[0].keys()))
+        print("DEBUG FIRSTROW:' rows{0})
             status = (pick(row, "status", "approval", "approved", "state_status", "verify", "verified") or"").lower() .strip()
             if status not in ( "approved", "auto approved", "pending" ):
                 continue
