@@ -143,6 +143,32 @@ def safe_url(raw):
     u = str(raw or "").strip()
     if not u:
         return ""
+    if u.lower().startswith("data:"):
+        return ""
+    for prefix in ("https://data:", "http://data:"):
+        if u.lower().startswith(prefix):
+            return ""
+    if not (u.startswith("http://") or u.startswith("https://")):
+        u = "https://" + u
+    return u
+
+
+def safe_image_src(raw):
+    u = str(raw or "").strip()
+    if not u:
+        return ""
+    # Fix accidental https://data:... or http://data:... prefixes on base64 data URIs
+    for prefix in ("https://data:", "http://data:"):
+        if u.lower().startswith(prefix):
+            u = "data:" + u[len(prefix):]
+            break
+    if u.lower().startswith("data:image/"):
+        cleaned = "".join(u.split())
+        if ";base64," in cleaned.lower():
+            return cleaned
+        return ""
+    if u.lower().startswith("data:"):
+        return ""
     if not (u.startswith("http://") or u.startswith("https://")):
         u = "https://" + u
     return u
@@ -172,7 +198,7 @@ def build_html(
     wa_digits = re.sub(r"[^0-9]", "", Whatsapp) if Whatsapp else ""
     web_url = safe_url(Website)
     yt_url = safe_url(Youtube)
-    img_url = safe_url(Image)
+    img_src = safe_image_src(Image)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -193,7 +219,7 @@ def build_html(
 </head>
 <body>
   <div class="card">
-    {f'<img class="hero-img" src="{html.escape(img_url)}" alt="{html.escape(Name)}" />' if img_url else ""}
+    {f'<img class="hero-img" src="{html.escape(img_src)}" alt="{html.escape(Name)}" />' if img_src else ""}
     <h1>{html.escape(Name)}</h1>
     {f'<p class="muted">{html.escape(Category)}</p>' if Category else ""}
     {f"<p><strong>Owner:</strong> {html.escape(Owner)}</p>" if Owner else ""}
@@ -236,7 +262,7 @@ def main():
 
             Timestamp = pick(row, "Timestamp")
             Status = pick(row, "Status")
-            if Status.lower() not in ("approved", "auto approved", "active", "pending" ):
+            if Status.lower() not in ("approved", "auto approved", "active", "pending"):
                 continue
 
             Name = pick(row, "Name")
